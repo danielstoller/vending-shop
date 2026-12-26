@@ -72,7 +72,7 @@ footer{background:var(--soft);border-top:1px solid var(--line);margin-top:40px;p
 footer p{max-width:70ch;margin:0 0 10px;font-size:15px}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:#000a}
-#cart{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:0;width:min(520px,100vw)}
+#cart,#club{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:0;width:min(520px,100vw)}#club{overflow:hidden}#club iframe{display:block;width:100%;height:calc(100% - 72px);border:0}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--top);color:#1b1813;position:sticky;top:0;z-index:1}
 .dh h2{margin:0;font-size:21px}
 .x{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
@@ -115,7 +115,7 @@ textarea{width:100%;height:130px;font:13px/1.4 ui-monospace,monospace;background
 <footer><div class="w"><p>Prices are what each club's website showed without signing in, on the date shown above the list. This page always loads the newest prices saved to it. Your local club can charge a different price, and sales end. Store names open the product page. If the shelf price in your club is different, enter it under Details.</p>
 <p>Your votes, targets and cart are saved in this browser only. Anyone you send this page to starts with a fresh set.</p>
 <p>Product photos load from Costco, Sam's Club and BJ's and belong to their owners. Others are from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a> contributors (CC BY-SA 3.0), resized. A photo may show one flavor or size of a variety pack.</p></div></footer>
-<dialog id="cart" aria-label="Cart"></dialog><dialog id="dlg"></dialog>
+<dialog id="cart" aria-label="Cart"></dialog><dialog id="club" aria-label="Add to your club carts"></dialog><dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -321,12 +321,15 @@ async function take(d,quiet){
 // Asks the helper to save something for everyone. Resolves {ok} or {err}.
 let waits={},wn=0;const put=x=>new Promise(r=>{const n=++wn;waits[n]=v=>{delete waits[n];if(v.ok&&v.shared){keep(v.shared);lay();refresh(1)}r(v)};say('save',{n,change:x});setTimeout(()=>waits[n]?.({err:'The helper did not answer. Reload the page and try again.'}),45e3)});
 async function pub(x,done,undo){toast('Saving for everyone…');const v=await put(x);toast(v.ok?done:v.err,v.ok&&undo?()=>pub(undo,'Put back for everyone'):null)}
-async function fill(){const m=$('clubmsg'),h=await hello();if(!h){m.textContent='The price helper did not answer. Reload the page and try again.';return}
- const it=lines().filter(({o})=>/^\d+$/.test(o.id)).map(({p,o,n})=>({s:o.s,id:o.id,qty:n,name:p.name}));if(!it.length){m.textContent='Items you added yourself have no store listing to use.';return}
- say('cart',{items:it});m.textContent='Confirm in the helper window that just opened.'}
-window.addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d||d.vendHelper!==1)return;
+let filling=false;
+addEventListener('beforeunload',e=>{if(filling)e.preventDefault()});
+async function fill(){if(filling)return show($('club'));const m=$('clubmsg'),h=await hello();if(!h){m.textContent='The price helper did not answer. Reload the page and try again.';return}
+ const it=lines().filter(({o})=>/^\d+$/.test(o.id)).map(({p,o,n})=>{const u=photo(p);return{s:o.s,id:o.id,qty:n,name:p.name,about:`${o.ct} ${p.unit}s per case, ${p.size}`,img:u&&!u.startsWith('data:')?new URL(u,location.href).href:''}});if(!it.length){m.textContent='Items you added yourself have no store listing to use.';return}
+ $('club').innerHTML='';say('cart',{items:it,inpage:1});m.textContent='Opening…';setTimeout(()=>{m.textContent=$('club').firstChild?"You'll confirm first. Nothing is ever ordered.":'Confirm on the helper page that just opened. The newest helper shows this right here instead.'},1500)}
+window.addEventListener('message',e=>{const d=e.data,f=$('club').querySelector('iframe');if(f&&e.source===f.contentWindow&&d?.vendFill===1){filling=!!d.busy;return}if(e.source!==window||!d||d.vendHelper!==1)return;
  if(d.type==='ready'){helper=true;linked=!!d.linked;$('rl').hidden=!linked;if(d.running&&!going)setGoing(true);if(d.last&&raw.length&&d.last.at>(mine?.at||0))take(d.last,true)}
  else if(d.type==='progress'){if(!going)setGoing(true);prog[d.club]=`${ST[d.club]?.[0]} ${+d.done} of ${+d.of}`;$('prog').textContent='Checked so far: '+Object.values(prog).join(', ')}
+ else if(d.type==='confirm'&&/^chrome-extension:\/\/[a-z]{32}\/fill\.html$/.test(d.url)&&!filling){$('club').innerHTML=head('Add to your club carts?')+`<iframe src="${esc(d.url)}" title="Confirm what to add"></iframe>`;show($('club'))}
  else if(d.type==='saved')waits[d.n]?.(d);
  else if(d.type==='done'){setGoing(false);take(d)}});
 controls();

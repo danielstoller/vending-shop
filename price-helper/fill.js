@@ -7,6 +7,9 @@ const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTim
 const el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
 const link = (href, text) => el('a', { href, target: '_blank', textContent: text });
 let items = [];
+// Inside the shop page, the page has its own heading, and is told while items are being added.
+if (parent !== window) document.body.classList.add('in');
+const busy = b => { if (parent !== window) parent.postMessage({ vendFill: 1, busy: b }, '*'); };
 function status(i, text, cls = '') { i.st.textContent = text; i.st.className = cls; }
 
 async function one(tab, i) {
@@ -51,11 +54,11 @@ async function club(s, list) {
 $('go').onclick = async () => {
   const todo = items.filter(i => i.box.checked);
   if (!todo.length) { $('msg').textContent = 'Check at least one item.'; return; }
-  $('go').disabled = true; $('msg').textContent = 'Working. Keep this window open.';
+  $('go').disabled = true; $('msg').textContent = 'Working. Keep the shop open. The clubs open in background tabs and close by themselves.'; busy(true);
   for (const i of items) i.box.disabled = true;
   await Promise.all(Object.keys(CLUB).map(s => { const l = todo.filter(i => i.s === s); return l.length ? club(s, l) : null; }));
   for (const i of items) i.box.disabled = false;
-  $('go').disabled = false; $('msg').textContent = 'Finished. Open each cart above to review it and check out.';
+  busy(false); $('go').disabled = false; $('msg').textContent = 'Finished. Open each cart above to review it and check out.';
 };
 chrome.storage.session.get('items').then(d => {
   items = d.items || [];
@@ -64,7 +67,7 @@ chrome.storage.session.get('items').then(d => {
     $('list').append(el('h2', {}, el('span', { textContent: CLUB[s][0] }), link(CLUB[s][2], 'Open cart')));
     for (const i of l) {
       i.box = el('input', { type: 'checkbox', checked: true }); i.st = el('small');
-      $('list').append(el('label', {}, i.box, el('span', {}, `${i.name} `, i.st), el('span', {}, `${i.qty} case${i.qty > 1 ? 's' : ''} `, link(CLUB[s][1](i.id), 'View'))));
+      $('list').append(el('label', {}, i.box, i.img ? el('img', { src: i.img, alt: '', referrerPolicy: 'no-referrer' }) : el('i'), el('span', {}, el('b', { textContent: i.name }), el('small', { textContent: i.about || '' }), i.st), el('span', { className: 'n' }, `${i.qty} case${i.qty > 1 ? 's' : ''}`, link(CLUB[s][1](i.id), 'View'))));
     }
   }
 });

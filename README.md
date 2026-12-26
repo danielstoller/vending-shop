@@ -31,7 +31,7 @@ The price helper is a small, free Chrome extension. It adds an **Add these to my
 3. Click **Load unpacked** and choose the `price-helper` folder. The shop opens, ready to use. If the shop was already open in another tab, reload that tab.
 4. Sign in to Costco, Sam's Club and BJ's in the same Chrome, so items go into the right carts.
 
-To use it, add items in the shop, open **Cart**, and press **Add these to my club carts**. A window lists everything first, and nothing is added until you confirm. It never places an order: you check out yourself on each club's site.
+To use it, add items in the shop, open **Cart**, and press **Add these to my club carts**. The shop lists everything first, and nothing is added until you confirm. The clubs then open in background tabs, which close by themselves. It never places an order: you check out yourself on each club's site.
 
 **To get a newer helper later:** download again, replace the files in the `price-helper` folder, and press the helper's reload arrow in `chrome://extensions`. Any settings are kept.
 

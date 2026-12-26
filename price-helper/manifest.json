@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vending shop price helper",
-  "version": "5.0",
+  "version": "5.1",
   "description": "Fills your Costco, Sam's Club and BJ's carts from the snack shop. With the owner's key, it also keeps the shop's prices and products up to date.",
   "permissions": [
     "scripting",
@@ -25,6 +25,16 @@
       ],
       "js": [
         "bridge.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fill.html"
+      ],
+      "matches": [
+        "https://*.github.io/*"
       ]
     }
   ],

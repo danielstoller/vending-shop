@@ -11,8 +11,8 @@ function connect() {
 function onMessage(e) {
   if (e.source !== window || !e.data || e.data.vendShop !== 1) return;
   try {
-    const { type, names, items, n, change } = e.data;
-    if (['hello', 'start', 'stop', 'cart', 'save'].includes(type)) connect().postMessage({ type, names, items, n, change });
+    const { type, names, items, n, change, inpage } = e.data;
+    if (['hello', 'start', 'stop', 'cart', 'save'].includes(type)) connect().postMessage({ type, names, items, n, change, inpage });
   } catch { port = null; } // the helper was reloaded; the page needs a reload too
 }
 window.addEventListener('message', onMessage);

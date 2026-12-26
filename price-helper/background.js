@@ -118,10 +118,12 @@ chrome.runtime.onConnect.addListener(p => {
     } else if (m.type === 'cart') {
       const items = (Array.isArray(m.items) ? m.items : []).slice(0, 100)
         .filter(i => /^[CSB]$/.test(i?.s) && /^\d{5,12}$/.test(i.id) && i.qty > 0)
-        .map(i => ({ s: i.s, id: i.id, qty: Math.min(50, Math.floor(i.qty)), name: String(i.name).slice(0, 100) }));
+        .map(i => ({ s: i.s, id: i.id, qty: Math.min(50, Math.floor(i.qty)), name: String(i.name).slice(0, 100), about: String(i.about || '').slice(0, 80), img: /^https:\/\/[^\s"'<>]+$/.test(i.img) ? i.img : '' }));
       if (!items.length) return;
-      await chrome.storage.session.set({ items }); // nothing is added until the person confirms in this window
-      chrome.windows.create({ url: 'fill.html', type: 'popup', width: 560, height: 720 });
+      await chrome.storage.session.set({ items }); // nothing is added until the person confirms in fill.html
+      // Shown inside the shop page. It is still the helper's own page, so the website cannot press its button.
+      if (m.inpage && /^https:\/\/[^/]+\.github\.io\//.test(p.sender?.url || '')) p.postMessage({ type: 'confirm', url: chrome.runtime.getURL('fill.html') });
+      else chrome.tabs.create({ url: 'fill.html', windowId: p.sender?.tab?.windowId });
     }
     else if (m.type === 'save') {
       let v; try { if (!await owns(p)) throw Error('This computer has no key for this shop.'); v = { ok: true, shared: await save(m.change) }; } catch (e) { v = { err: e.message }; }
