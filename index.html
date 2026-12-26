@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Vending snack shop</title>
+<title>Edina's Snack Shop</title>
 <meta name="description" content="A shopping page that compares vending machine snacks and drinks at Costco, Sam's Club and BJ's by price per unit. People set target prices, filter, thumbs up or down items to build a taste profile, fill a cart and export it as CSV. Colored badges mark great value, within target and over target. Yellow storefront look with a photo of each product. Also: price comparison, warehouse club shopping list, unit price calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
@@ -65,7 +65,7 @@ h3{font-size:16px;font-weight:500;line-height:1.3;margin:0}
 .st .u{font-weight:500}.st.best .u{font-weight:800}
 .add{height:44px;min-width:56px;border:0;border-radius:8px;background:var(--top);color:#1b1813;font-weight:700;padding:0 12px}
 .det{border:0;border-top:1px solid var(--line);background:none;min-height:44px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.more{display:block;margin:24px auto}
+.more{display:block;margin:24px auto}.more[hidden]{display:none}
 .btn{min-height:46px;border-radius:8px;border:1px solid var(--ink);background:none;font-weight:700;padding:0 18px}
 .btn.p{background:var(--top);border-color:var(--top);color:#1b1813}
 footer{background:var(--soft);border-top:1px solid var(--line);margin-top:40px;padding-block:24px 60px}
@@ -90,7 +90,7 @@ textarea{width:100%;height:130px;font:13px/1.4 ui-monospace,monospace;background
 .empty{grid-column:1/-1;text-align:center;padding:50px 0}
 @media(max-width:600px){header{position:static}.cart{flex:1}#q{order:3;flex-basis:100%}.cart{padding:0 10px}.bar .w>.row:last-child{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.ck{font-size:15px;line-height:1.2}.tgt{font-size:15px}.tgt input{width:72px}.bar .w>.row:nth-child(2){justify-content:space-between}.tgt:has(#tS),.tgt:has(#tD){gap:4px}.tgt:has(select){flex:1 1 100%}.tgt select{flex:1}}
 </style></head><body>
-<header><div class="w"><h1>Vending snack shop</h1>
+<header><div class="w"><h1>Edina's Snack Shop</h1>
 <input id="q" type="search" placeholder="Search snacks, drinks or brands" aria-label="Search">
 <button class="cart" data-a="cart" id="cartb">Cart</button></div></header>
 <div class="bar"><div class="w">
@@ -116,11 +116,11 @@ textarea{width:100%;height:130px;font:13px/1.4 ui-monospace,monospace;background
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ST={C:["Costco","#0a5fae"],S:["Sam's Club","#1b8fd1"],B:["BJ's","#c81e2c"]};
-const CAT={chips:'Chips',candy:'Candy',cookies:'Cookies',crackers:'Crackers',bars:'Bars',nuts:'Nuts',soda:'Soda',water:'Water',energy:'Energy',sports:'Sports drinks',tea:'Tea and juice'};
-const DR=new Set(['soda','water','energy','sports','tea']);
+const CAT={chips:'Chips',candy:'Candy',cookies:'Cookies',crackers:'Crackers',bars:'Bars',nuts:'Nuts',soda:'Soda',energy:'Energy',sports:'Sports drinks',tea:'Tea and juice'};
+const DR=new Set(['soda','energy','sports','tea']);
 const KEY='vend-shop-1',FRESH=()=>({at:0,votes:{},cart:{},price:{},custom:[],tS:.5,tD:1,ui:{q:'',cat:'all',stores:'CSB',deal:'',sales:true,liked:false,hide:true,sort:'you'}});
 let S=FRESH(),base=[],order=[],shown=48,open=null,tt;
-const adopt=o=>{const f=FRESH();S={...f,...o,ui:{...f.ui,...(o&&o.ui)}};if(S.ui.under)S.ui.deal='GW';delete S.ui.under};
+const adopt=o=>{const f=FRESH();S={...f,...o,ui:{...f.ui,...(o&&o.ui)}};if(S.ui.under)S.ui.deal='GW';delete S.ui.under;if(!CAT[S.ui.cat]&&!['all','snacks','drinks'].includes(S.ui.cat))S.ui.cat='all'};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)adopt(o)}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let timer;const save=()=>{S.at=Date.now();local();clearTimeout(timer);timer=setTimeout(local,300)};
@@ -202,7 +202,7 @@ function draw(){
  $('more').hidden=l.length<=shown;$('more').textContent=`Show more (${l.length-shown} left)`;
  const w=l.filter(within).length;$('count').innerHTML=`<b>${l.length} item${l.length===1?'':'s'}</b>, ${w} within target`;
  if(fk)[...document.querySelectorAll('#grid [data-a]')].find(e=>e.dataset.a===fk[1]&&e.dataset.k===fk[2]&&e.closest('article').dataset.id===fk[0])?.focus({preventScroll:true});
- const n=Object.values(S.cart).reduce((a,b)=>a+b,0);$('cartb').textContent=n?`Cart (${n})`:'Cart'}
+ const n=lines().reduce((a,i)=>a+i.n,0);$('cartb').textContent=n?`Cart (${n})`:'Cart'}
 function refresh(keep){if(!keep)shown=48;order=sorted();controls();draw()}
 function toast(t,undo){clearTimeout(tt);$('toast').hidden=false;$('toast').innerHTML=`<span>${esc(t)}</span>${undo?'<button>Undo</button>':''}`;if(undo)$('toast').lastChild.onclick=()=>{undo();$('toast').hidden=true};tt=setTimeout(()=>$('toast').hidden=true,5000)}
 
@@ -230,7 +230,7 @@ const today=()=>{const t=new Date();return[t.getFullYear(),t.getMonth()+1,t.getD
 async function shrink(f){try{const b=await createImageBitmap(f),z=Math.min(1,240/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch{}}
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const fi=$('nI').files[0],pic=fi&&await shrink(fi);if(!$('nN'))return;const c=$('nC').value,l=$('nL').value.trim(),id='my-'+Date.now().toString(36),s=$('nS').value,oid=pid(s,l),dup=oid&&all().find(p=>p.offers.some(o=>o.s===s&&o.id===oid)),n=$('nN').value.trim();
  if(dup){$('dlg').close();toast(dup.name+' already has that '+ST[s][0]+' product.');return}
- S.custom.push({id,custom:true,cat:c,name:n,brand:$('nB').value.trim()||n.split(' ')[0],size:$('nZ').value.trim()||'size not set',unit:{chips:'bag',nuts:'bag',candy:'bar',bars:'bar',soda:'can',energy:'can',water:'bottle',sports:'bottle',tea:'bottle'}[c]||'pack',color:'#7a5a3a',...(pic&&{pic}),offers:[{s,id:oid||id,ck:today(),reg:+$('nP').value,off:0,ct:Math.max(1,Math.round(+$('nU').value)),url:/^https:\/\//.test(l)?l:''}]});
+ S.custom.push({id,custom:true,cat:c,name:n,brand:$('nB').value.trim()||n.split(' ')[0],size:$('nZ').value.trim()||'size not set',unit:{chips:'bag',nuts:'bag',candy:'bar',bars:'bar',soda:'can',energy:'can',sports:'bottle',tea:'bottle'}[c]||'pack',color:'#7a5a3a',...(pic&&{pic}),offers:[{s,id:oid||id,ck:today(),reg:+$('nP').value,off:0,ct:Math.max(1,Math.round(+$('nU').value)),url:/^https:\/\//.test(l)?l:''}]});
  try{sessionStorage.removeItem('nf')}catch{}$('dlg').close();Object.assign(S.ui,{q:'',cat:c,deal:'',liked:false,stores:'CSB'});$('q').value='';save();refresh();toast(fi&&!pic?n+' added, but that picture could not be read.':n+' added'+(linked?' for you. Open Details to add it for everyone.':''))});
 function vote(id,v){const o=S.votes[id]||0,n=o===v?0:v;const put=x=>{if(x)S.votes[id]=x;else delete S.votes[id];save();draw()};put(n);toast(n>0?'Liked. Similar items will rank higher.':n<0?(S.ui.hide?'Hidden from your list.':'Thumbs down saved.'):'Vote removed.',()=>put(o))}
 document.addEventListener('click',async e=>{
