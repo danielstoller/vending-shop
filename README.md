@@ -31,10 +31,10 @@ You need Google Chrome on their laptop, and the shop's owner there to sign in to
 2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** at the top right.
 3. Click **Load unpacked** and choose the `price-helper` folder. A settings page opens.
 4. Under **GitHub repository**, type `danielstoller/vending-shop`. The website address fills itself in.
-5. Click **Make a key on GitHub**. The owner signs in, then:
+5. **[Make the key on GitHub](https://github.com/settings/personal-access-tokens/new?name=Vending+shop+prices&expires_in=none&contents=write)**. The owner signs in, and the name, expiration and permission are already filled in. Then the owner:
    - chooses **Only select repositories** and picks `vending-shop`
    - checks that **Contents** says **Read and write**
-   - generates the key and copies it
+   - generates the key and copies it right away, because GitHub shows it only once
 6. Paste the key into the settings page, click **Connect**, and allow Chrome's question about the website.
 7. Open the shop and press **Refresh prices** to test it. This takes several minutes.
 8. The owner signs out of GitHub on that laptop.
