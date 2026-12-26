@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Vending snack shop</title>
+<meta name="description" content="A shopping page that compares vending machine snacks and drinks at Costco, Sam's Club and BJ's by price per unit. People set target prices, filter, thumbs up or down items to build a taste profile, fill a cart and export it as CSV. Colored badges mark great value, within target and over target. Yellow storefront look with a photo of each product. Also: price comparison, warehouse club shopping list, unit price calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171512);--ink:light-dark(#1b1813,#f6f1e7);--mut:light-dark(#655e52,#b5ac9c);--line:light-dark(#e4dfd4,#3b362e);--soft:light-dark(#f7f4ec,#221f1a);--top:#ffd12b;--red:light-dark(#c81e2c,#ff7a78);--good:light-dark(#0b6b4f,#67d3ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1280px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2467d6;outline-offset:2px}
+header{background:var(--top);color:#1b1813;position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:12px 20px;padding-block:12px;flex-wrap:wrap}
+h1{font-size:25px;font-weight:800;line-height:1.05;margin:0}
+#q{flex:1 1 240px;height:46px;border:2px solid #1b1813;border-radius:8px;background:#fff;color:#1b1813;padding:0 14px}
+#q::placeholder{color:#655e52}
+.cart{height:46px;border:0;border-radius:8px;background:#1b1813;color:#fff;font-weight:700;padding:0 18px;white-space:nowrap}
+.bar{background:var(--soft);border-bottom:1px solid var(--line)}
+.bar .w{display:grid;gap:12px;padding-block:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px}
+.chip{flex:none;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:0 16px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tgt{display:flex;align-items:center;gap:8px;font-weight:500}
+.tgt input{width:88px}
+.f,select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px}
+.ck input{width:20px;height:20px;accent-color:#c81e2c}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;padding-block:18px 12px}
+.sum p{margin:0}.sum b{font-size:20px}
+.mut{color:var(--mut);font-size:14px}
+.link{background:none;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+article{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.art{position:relative;height:158px;display:grid;place-items:center}
+.art>svg{height:136px;width:auto}
+.vote{position:absolute;top:8px;right:8px;display:grid;gap:6px}
+.vote button{width:44px;height:44px;border-radius:50%;border:1px solid #d8d2c5;background:#fff;color:#1b1813;display:grid;place-items:center}
+.vote svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.vote [aria-pressed=true]{background:#1b1813;color:#ffd12b}
+.vote [aria-pressed=true] svg{fill:currentColor}
+.t{--c:#0a7a4c;--k:#fff}.t.W{--c:#1c5fd1}.t.C{--c:#ffb21a;--k:#1b1813}.t.O{--c:#c81e2c}
+.tag{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;background:var(--c);color:var(--k);font-size:14px;font-weight:700;border-radius:20px;padding:4px 12px 4px 5px}
+.ic{width:24px;height:24px;border-radius:50%;background:var(--k);fill:var(--c);flex:none}
+.chip.t{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 8px}.chip.t .ic{background:var(--c);fill:var(--k)}
+.chip.t[aria-pressed=true]{background:var(--c);color:var(--k);border-color:var(--c)}.chip.t[aria-pressed=true] .ic{background:var(--k);fill:var(--c)}
+article.t{border:2px solid var(--c)}
+.st .u{background:var(--c);color:var(--k);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.art img{height:148px;width:100%;padding:0 56px 6px;object-fit:contain}.art.ph{background:#fff;height:196px;padding-top:44px}
+.st a,.sh a,.go{color:inherit;text-underline-offset:3px}.st a{font-weight:500;font-size:15px;display:inline-block;padding:3px 0}
+details summary{cursor:pointer;padding:10px 0;font-weight:500}
+.in{padding:12px 14px 6px;flex:1}
+h3{font-size:16px;font-weight:500;line-height:1.3;margin:0}
+.big{font-size:32px;font-weight:800;line-height:1.1;margin:8px 0 0}
+.big small{font-size:15px;font-weight:500}
+.ok{color:var(--good);font-weight:500;font-size:14px}.no{color:var(--red);font-weight:500;font-size:14px}
+.st{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:4px 8px 4px 14px;min-height:54px}
+.st b{display:block;font-weight:500;font-size:15px}.st .mut{font-size:13px;line-height:1.25}
+.st.none{color:var(--mut)}
+.st .u{font-weight:500}.st.best .u{font-weight:800}
+.add{height:44px;min-width:56px;border:0;border-radius:8px;background:var(--top);color:#1b1813;font-weight:700;padding:0 12px}
+.det{border:0;border-top:1px solid var(--line);background:none;min-height:44px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.more{display:block;margin:24px auto}
+.btn{min-height:46px;border-radius:8px;border:1px solid var(--ink);background:none;font-weight:700;padding:0 18px}
+.btn.p{background:var(--top);border-color:var(--top);color:#1b1813}
+footer{background:var(--soft);border-top:1px solid var(--line);margin-top:40px;padding-block:24px 60px}
+footer p{max-width:70ch;margin:0 0 10px;font-size:15px}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:#000a}
+#cart{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:0;width:min(520px,100vw)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--top);color:#1b1813;position:sticky;top:0;z-index:1}
+.dh h2{margin:0;font-size:21px}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+.db{padding:16px 18px}
+.li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.q{display:flex;align-items:center;gap:4px}.q button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;font-size:20px}.q span{min-width:30px;text-align:center;font-weight:700}
+.sh{display:flex;justify-content:space-between;font-weight:700;margin-top:20px;font-size:17px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0}
+.tot b{display:block;font-size:23px;font-weight:800}
+textarea{width:100%;height:130px;font:13px/1.4 ui-monospace,monospace;background:var(--soft);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fm label{display:grid;gap:4px;font-weight:500;font-size:15px}.fm .full{grid-column:1/-1}.fm .f,.fm select{width:100%}
+.tb{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;margin:8px 0}.tb i{display:block;height:14px;border-radius:3px;background:var(--good)}.tb i.n{background:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1813;color:#fff;border:1px solid #5a5346;border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}#toast button{background:none;border:0;color:#ffd12b;font-weight:700;min-height:44px;padding:0 10px}
+.empty{grid-column:1/-1;text-align:center;padding:50px 0}
+@media(max-width:600px){header{position:static}.cart{flex:1}#q{order:3;flex-basis:100%}.cart{padding:0 10px}.bar .w>.row:last-child{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.ck{font-size:15px;line-height:1.2}.tgt{font-size:15px}.tgt input{width:72px}.bar .w>.row:nth-child(2){justify-content:space-between}.tgt:has(#tS),.tgt:has(#tD){gap:4px}.tgt:has(select){flex:1 1 100%}.tgt select{flex:1}}
+</style></head><body>
+<header><div class="w"><h1>Vending snack shop</h1>
+<input id="q" type="search" placeholder="Search snacks, drinks or brands" aria-label="Search">
+<button class="cart" data-a="cart" id="cartb">Cart</button></div></header>
+<div class="bar"><div class="w">
+<div class="scroll" id="cats" role="group" aria-label="Category"></div>
+<div class="row"><span id="stores" class="row" role="group" aria-label="Stores"></span>
+<label class="tgt">Snack target $<input class="f" id="tS" type="number" min="0" step="0.05" inputmode="decimal"></label>
+<label class="tgt">Drink max $<input class="f" id="tD" type="number" min="0" step="0.05" inputmode="decimal"></label></div>
+<div class="row" id="deals" role="group" aria-label="Value"></div>
+<div class="row"><label class="ck"><input type="checkbox" id="sales">Count sales and coupons</label>
+<label class="ck"><input type="checkbox" id="liked">Liked only</label>
+<label class="ck"><input type="checkbox" id="hide">Hide thumbs down</label></div>
+</div></div>
+<main class="w"><div class="sum"><div><p id="count" aria-live="polite">Loading prices…</p><div class="mut"><span id="age"></span> <button class="link" data-a="reload" id="rl" hidden>Refresh prices</button><div id="prog" role="status"></div></div></div>
+<div class="row"><button class="link" data-a="taste">My taste profile</button><button class="link" data-a="new">Add an item</button>
+<label class="tgt">Sort <select id="sort"><option value="you">Best for you</option><option value="unit">Lowest price per unit</option><option value="save">Furthest under target</option><option value="name">Name</option></select></label></div></div>
+<div id="grid"></div><button class="btn more" data-a="more" id="more" hidden>Show more</button></main>
+<footer><div class="w"><p>Prices are what each club's website showed without signing in, on the date shown above the list. This page always loads the newest prices saved to it. Your local club can charge a different price, and sales end. Store names open the product page. If the shelf price in your club is different, enter it under Details.</p>
+<p>Your votes, targets and cart are saved in this browser only. Anyone you send this page to starts with a fresh set.</p>
+<p>Product photos load from Costco, Sam's Club and BJ's and belong to their owners. Others are from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a> contributors (CC BY-SA 3.0), resized. A photo may show one flavor or size of a variety pack.</p></div></footer>
+<dialog id="cart" aria-label="Cart"></dialog><dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ST={C:["Costco","#0a5fae"],S:["Sam's Club","#1b8fd1"],B:["BJ's","#c81e2c"]};
+const CAT={chips:'Chips',candy:'Candy',cookies:'Cookies',crackers:'Crackers',bars:'Bars',nuts:'Nuts',soda:'Soda',water:'Water',energy:'Energy',sports:'Sports drinks',tea:'Tea and juice'};
+const DR=new Set(['soda','water','energy','sports','tea']);
+const KEY='vend-shop-1',FRESH=()=>({at:0,votes:{},cart:{},price:{},custom:[],tS:.5,tD:1,ui:{q:'',cat:'all',stores:'CSB',deal:'',sales:true,liked:false,hide:true,sort:'you'}});
+let S=FRESH(),base=[],order=[],shown=48,open=null,tt;
+const adopt=o=>{const f=FRESH();S={...f,...o,ui:{...f.ui,...(o&&o.ui)}};if(S.ui.under)S.ui.deal='GW';delete S.ui.under};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)adopt(o)}catch{}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let timer;const save=()=>{S.at=Date.now();local();clearTimeout(timer);timer=setTimeout(local,300)};
+
+const all=()=>[...base,...S.custom],find=id=>all().find(p=>p.id===id),drink=p=>DR.has(p.cat),target=p=>drink(p)?+S.tD:+S.tS;
+const k=o=>o.s+':'+o.id;
+const cost=o=>S.price[k(o)]??(S.ui.sales?o.reg-o.off:o.reg),unit=o=>cost(o)/o.ct;
+const m=n=>{n=Math.round(n*1000)/1000;return n<1&&Math.round(n*100)<100?(n<.1?+(n*100).toFixed(1):Math.round(n*100))+'¢':'$'+n.toFixed(2)},usd=n=>'$'+n.toFixed(2);
+const offers=p=>p.offers.filter(o=>S.ui.stores.includes(o.s)).sort((a,b)=>unit(a)-unit(b));
+const low=p=>{const o=offers(p)[0];return o?unit(o):Infinity};
+const within=p=>low(p)<=target(p)+1e-9;
+const TIER={G:['Great value','M12 5l2 4.700 5.100.400-3.900 3.300 1.200 5L12 15.700l-4.400 2.700 1.200-5L4.900 10.100 10 9.700z'],W:['Within target','M10 17.200l-4.700-4.700 1.800-1.800 2.900 2.900 6.900-6.900 1.800 1.800z'],C:['Just over','M10.700 5.500h2.600v8h-2.600zM10.700 15.500h2.600v2.700h-2.600z'],O:['Over target','M12 5.500l6 6.500h-4v6.500h-4V12H6z']};
+const tier=(p,u)=>{const x=u/(target(p)||.0001);return x<=.6+1e-9?'G':x<=1+1e-9?'W':x<=1.25+1e-9?'C':'O'};
+const icon=t=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${TIER[t][1]}"/></svg>`;
+// Pictures: the product's own photo, then one the viewer added, then one from the same brand. Otherwise a drawing.
+const norm=s=>s.toLowerCase().replace(/['’&.]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),HOUSE=/^(members mark|wellsley farms|kirkland)/;
+const brandPic=p=>{const n=' '+norm(p.brand+' '+p.name)+' ',w=n.trim().split(' ');if(HOUSE.test(n.trim()))return;let best,top=0;
+ for(const x of base){if(!x.img)continue;const hit=[x.brand,...(x.kw||'').split(/ (?=coca)/)].map(norm).filter(b=>b&&n.includes(' '+b+' ')).map(b=>b.length+(x.kw&&norm(x.kw).includes(b)?4:0));if(!hit.length)continue;
+  const nm=norm(x.name).split(' '),sc=Math.max(...hit)*3+w.filter(a=>nm.includes(a)).length*2+(x.cat===p.cat?3:0);if(sc>top){top=sc;best=x.img}}return best};
+const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+// Store photos load straight from the clubs. If one is gone, the next choice takes its place.
+const CLUBPIC=/^https:\/\/(gdx-assets\.costco\.com|i5\.samsclubimages\.com|bjs\.scene7\.com)\/[^\s"'<>]+$/,dead=new Set();
+const storePic=p=>{if(shared?.storePhotos===false)return;for(const s of'SCB')for(const o of p.offers)if(o.s===s)for(const l of[mine,shared].filter(Boolean).sort((a,b)=>b.at-a.at)){const u=l.imgs?.[k(o)];if(CLUBPIC.test(u||'')&&!dead.has(u))return u}};
+const photo=p=>{for(const u of[shared?.pics?.[p.id],p.pic])if(JPG.test(u||''))return u;const s=storePic(p);if(s)return s;if(p.img)return p.img+'.jpg';const b=brandPic(p);return b&&b+'.jpg'};
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!CLUBPIC.test(i.getAttribute('src'))||!i.closest('article'))return;dead.add(i.getAttribute('src'));const p=find(i.closest('article').dataset.id),u=p&&photo(p);if(u)i.src=u;else if(p)draw()},true);
+const HOME={C:'https://www.costco.com/CheckoutCartView',S:'https://www.samsclub.com/cart',B:'https://www.bjs.com/cart'};
+const ext=(u,t,l)=>`<a class="go" href="${esc(u)}" target="_blank" rel="noopener"${l?` aria-label="${esc(l)}"`:''}>${esc(t)} ↗</a>`;
+function taste(){const b={},c={};for(const[id,v]of Object.entries(S.votes)){const p=find(id);if(!p||!v)continue;b[p.brand]=(b[p.brand]||0)+v;c[p.cat]=(c[p.cat]||0)+v}return{b,c}}
+function sorted(){
+ const u=S.ui,q=u.q.trim().toLowerCase().split(/\s+/).filter(Boolean),t=taste(),by={};
+ for(const p of all())if(offers(p).length)(by[p.cat]??=[]).push(p);
+ const rank={};for(const l of Object.values(by)){l.sort((a,b)=>low(a)-low(b));l.forEach((p,i)=>rank[p.id]=i/l.length)}
+ const cl=(n,x)=>Math.max(-x,Math.min(x,n));
+ const score=p=>rank[p.id]+(within(p)?0:.6)-(S.votes[p.id]||0)*1.2-cl((t.b[p.brand]||0)*.25,.75)-cl((t.c[p.cat]||0)*.08,.4);
+ const l=all().filter(p=>offers(p).length&&(u.cat==='all'||u.cat===p.cat||u.cat==='snacks'&&!drink(p)||u.cat==='drinks'&&drink(p))&&(!u.deal||u.deal.includes(tier(p,low(p))))&&(!u.liked||S.votes[p.id]>0)&&q.every(w=>(p.name+' '+p.brand+' '+CAT[p.cat]).toLowerCase().includes(w)));
+ const f={you:(a,b)=>score(a)-score(b),unit:(a,b)=>low(a)-low(b),save:(a,b)=>(target(b)-low(b))-(target(a)-low(a)),name:(a,b)=>a.name.localeCompare(b.name)}[u.sort];
+ return l.sort((a,b)=>f(a,b)||a.name.localeCompare(b.name)).map(p=>p.id)}
+
+const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4-8c2 0 3 1.200 3 3l-.6 4H19c1.400 0 2.300 1.200 2 2.500l-1.500 6C19.300 19.400 18.500 20 17.500 20H7"/></svg>',DN=UP.replace('<path','<path transform="rotate(180 12 12)"');
+function art(p){
+ const n=parseInt(p.color.slice(1),16),L=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11,t=L>150?'#1b1813':'#fff',c=p.color,w=p.brand.split(' '),
+ lines=p.brand.length>9&&w.length>1?[w.slice(0,Math.ceil(w.length/2)).join(' '),w.slice(Math.ceil(w.length/2)).join(' ')]:[p.brand];
+ const tx=(x,y,wd,rot)=>{const fs=Math.min(19,wd/(Math.max(...lines.map(s=>s.length))*.62));return`<g ${rot?`transform="rotate(-90 ${x} ${y})"`:''} fill="${t}" font-family="Rubik,sans-serif" font-weight="800" font-size="${fs}" text-anchor="middle">${lines.map((s,i)=>`<text x="${x}" y="${y+fs*.35+(i-(lines.length-1)/2)*fs*1.05}">${esc(s)}</text>`).join('')}</g>`};
+ const sh='<ellipse cx="60" cy="131" rx="40" ry="5" fill="#0002"/>',hi='fill="#fff" opacity=".28"',dk='fill="#000" opacity=".16"';
+ const A={
+ bag:`<path d="M22 10h76l-3 12q5 45 0 92l3 12H22l3-12q-5-47 0-92z" fill="${c}"/><path d="M86 22h9q5 45 0 92h-9q6-46 0-92z" ${dk}/><path d="M22 10h76l-3 11H25zM25 115h70l3 11H22z" ${dk}/><path d="M31 27q-4 40 0 80h5q-4-40 0-80z" ${hi}/><ellipse cx="60" cy="96" rx="21" ry="10" ${hi}/>${tx(60,60,60)}`,
+ bar:`<g transform="rotate(-14 60 70)"><path d="M4 50l5-4 5 4 5-4v48l-5-4-5 4-5-4zM116 50l-5-4-5 4-5-4v48l5-4 5 4 5-4z" fill="${c}"/><path d="M17 43h86v54H17z" fill="${c}"/><path d="M17 84h86v13H17z" ${dk}/><path d="M17 48h86v6H17z" ${hi}/>${tx(60,70,76)}</g>`,
+ pack:`<path d="M12 34h96v78H12z" fill="${c}"/><path d="M12 34h96v9H12zM12 103h96v9H12z" ${dk}/><path d="M18 49h84v5H18z" ${hi}/><circle cx="86" cy="93" r="13" fill="#fff" opacity=".3"/><circle cx="68" cy="97" r="10" fill="#fff" opacity=".2"/>${tx(60,72,82)}`,
+ can:`<path d="M34 16h52l6 12v88l-6 12H34l-6-12V28z" fill="${c}"/><path d="M34 16h52l4 8H30zM30 120h60l-4 8H34z" fill="#c9ccd0"/><path d="M78 24h12l2 4v88l-2 4H78z" ${dk}/><path d="M34 26h7v92h-7z" ${hi}/>${tx(60,72,84,1)}`,
+ bottle:`<path d="M50 6h20v10H50z" fill="${c}"/><path d="M52 17h16v10q16 7 16 22v72q0 7-7 7H43q-7 0-7-7V49q0-15 16-22z" fill="${c}" opacity=".45"/><path d="M36 54h48v52H36z" fill="${c}"/><path d="M74 54h10v52H74z" ${dk}/><path d="M41 44h5v76h-5z" ${hi}/>${tx(60,80,44)}`,
+ cup:`<path d="M24 34h72l-8 92H32z" fill="${c}"/><path d="M82 34h14l-8 92H76z" ${dk}/><path d="M20 26h80v12H20z" fill="#dcdfe2"/><path d="M34 46h7l5 70h-6z" ${hi}/>${tx(60,76,54)}`};
+ return`<svg viewBox="0 0 120 138" role="img" aria-label="${esc(p.brand)} ${p.unit}">${sh}${A[p.unit]||A.pack}</svg>`}
+
+const label=(p,o)=>`${o.ct}-pack, ${usd(cost(o))}${S.price[k(o)]!=null?', your price':S.ui.sales&&o.off?(o.s==='B'?`, ${usd(o.off)} coupon`:', on sale'):''}`;
+function card(p){
+ const os=offers(p),b=os[0],d=target(p)-unit(b),v=S.votes[p.id]||0,T=tier(p,unit(b)),im=photo(p);
+ return`<article class="t ${T}" data-id="${esc(p.id)}"><div class="art${im?' ph':''}"${im?'':` style="background:color-mix(in srgb,${p.color} 24%,var(--bg))"`}>${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">`:art(p)}
+ <span class="tag">${icon(T)}${TIER[T][0]}</span>
+ <div class="vote"><button data-a="up" aria-pressed="${v>0}" aria-label="Thumbs up ${esc(p.name)}">${UP}</button><button data-a="down" aria-pressed="${v<0}" aria-label="Thumbs down ${esc(p.name)}">${DN}</button></div></div>
+ <div class="in"><h3>${esc(p.name)}</h3><div class="mut">${esc(p.size)}</div>
+ <p class="big">${m(unit(b))} <small>per ${esc(p.unit)}</small></p>
+ <div class="${d>=-1e-9?'ok':'no'}">${Math.abs(d)<.005?'Right at target':m(Math.abs(d))+(d>0?' under target':' over target')}</div></div>
+ ${Object.keys(ST).filter(s=>S.ui.stores.includes(s)).map(s=>{const o=os.find(x=>x.s===s);if(!o)return`<div class="st none"><div><b>${ST[s][0]}</b></div><span class="mut">Not found</span></div>`;
+ const n=S.cart[k(o)];return`<div class="st ${o===b?'best':''}"><div>${o.url?ext(o.url,ST[s][0],`${p.name} at ${ST[s][0]}`):`<b>${ST[s][0]}</b>`}<span class="mut" style="display:block">${label(p,o)}${o.ck&&S.price[k(o)]==null&&Date.now()-new Date(o.ck+'T00:00')>45*864e5?`<br>Price from ${day(o.ck)}`:''}</span></div><span class="u t ${tier(p,unit(o))}">${m(unit(o))}</span><button class="add" data-a="add" data-k="${esc(k(o))}" aria-label="Add ${esc(p.name)} from ${ST[s][0]} to cart">${n?n+' in cart':'Add'}</button></div>`}).join('')}
+ <button class="det" data-a="det">Details</button></article>`}
+
+function pre(){const d=S.ui.deal;S.ui.deal='';const n={G:0,W:0,C:0,O:0};for(const i of sorted()){const p=find(i);if(!(S.ui.hide&&S.votes[i]<0))n[tier(p,low(p))]++}S.ui.deal=d;return n}
+function controls(){
+ const dn=pre();$('deals').innerHTML=Object.keys(TIER).map(t=>`<button class="chip t ${t}" data-a="deal" data-v="${t}" aria-pressed="${S.ui.deal.includes(t)}">${icon(t)}${TIER[t][0]} (${dn[t]})</button>`).join('')+'<span class="mut">Great value is 40% or more under target. Just over is up to 25% above it.</span>';
+ const u=S.ui,c=[['all','Everything'],['snacks','All snacks'],['drinks','All drinks'],...Object.entries(CAT)];
+ $('cats').innerHTML=c.map(([i,n])=>`<button class="chip" data-a="cat" data-v="${i}" aria-pressed="${u.cat===i}">${n}</button>`).join('');
+ $('stores').innerHTML=Object.entries(ST).map(([i,[n,h]])=>`<button class="chip" data-a="store" data-v="${i}" aria-pressed="${u.stores.includes(i)}"><i style="background:${h}"></i>${n}</button>`).join('');
+ for(const i of['sales','liked','hide'])$(i).checked=u[i];
+ $('sort').value=u.sort;for(const[i,v]of[['q',u.q],['tS',(+S.tS).toFixed(2)],['tD',(+S.tD).toFixed(2)]])if(document.activeElement!==$(i))$(i).value=v}
+function draw(){
+ const f=document.activeElement?.closest?.('#grid [data-a]'),fk=f&&[f.closest('article').dataset.id,f.dataset.a,f.dataset.k];
+ const l=order.map(find).filter(p=>p&&offers(p).length&&!(S.ui.hide&&S.votes[p.id]<0));
+ $('grid').innerHTML=l.slice(0,shown).map(card).join('')||'<div class="empty"><p>Nothing matches these filters.</p><button class="btn" data-a="clear">Clear filters</button></div>';
+ $('more').hidden=l.length<=shown;$('more').textContent=`Show more (${l.length-shown} left)`;
+ const w=l.filter(within).length;$('count').innerHTML=`<b>${l.length} item${l.length===1?'':'s'}</b>, ${w} within target`;
+ if(fk)[...document.querySelectorAll('#grid [data-a]')].find(e=>e.dataset.a===fk[1]&&e.dataset.k===fk[2]&&e.closest('article').dataset.id===fk[0])?.focus({preventScroll:true});
+ const n=Object.values(S.cart).reduce((a,b)=>a+b,0);$('cartb').textContent=n?`Cart (${n})`:'Cart'}
+function refresh(keep){if(!keep)shown=48;order=sorted();controls();draw()}
+function toast(t,undo){clearTimeout(tt);$('toast').hidden=false;$('toast').innerHTML=`<span>${esc(t)}</span>${undo?'<button>Undo</button>':''}`;if(undo)$('toast').lastChild.onclick=()=>{undo();$('toast').hidden=true};tt=setTimeout(()=>$('toast').hidden=true,5000)}
+
+function lines(){const r=[];for(const p of all())for(const o of p.offers){const n=S.cart[k(o)];if(n)r.push({p,o,n,c:cost(o)})}return r.sort((a,b)=>'CSB'.indexOf(a.o.s)-'CSB'.indexOf(b.o.s))}
+function csv(){const q=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return[['Store','Item','Category','Size','Cases','Units per case','Total units','Price per unit','Case price','Line total','Target per unit','Within target','Discount counted','Price checked','Link'],...lines().map(({p,o,n,c})=>[ST[o.s][0],p.name,CAT[p.cat],p.size.replace('–','-'),n,o.ct,n*o.ct,(c/o.ct).toFixed(3),c.toFixed(2),(c*n).toFixed(2),target(p).toFixed(2),c/o.ct<=target(p)+1e-9?'Yes':'No',S.price[k(o)]==null&&S.ui.sales&&o.off?o.off.toFixed(2):'',o.ck||'',o.url||''])].map(r=>r.map(q).join(',')).join('\r\n')}
+const head=t=>`<div class="dh"><h2>${esc(t)}</h2><button class="x" data-a="close" aria-label="Close">×</button></div>`;
+function cart(){const l=lines(),un=(d)=>{const x=l.filter(i=>drink(i.p)===d),u=x.reduce((a,i)=>a+i.n*i.o.ct,0);return u?m(x.reduce((a,i)=>a+i.n*i.c,0)/u):'–'};
+ $('cart').innerHTML=head('Cart')+`<div class="db">${l.length?`<div class="tot"><div><b>${l.reduce((a,i)=>a+i.n*i.o.ct,0)}</b><span class="mut">units</span></div><div><b>${un(false)}</b><span class="mut">average snack</span></div><div><b>${un(true)}</b><span class="mut">average drink</span></div></div>
+ ${Object.keys(ST).map(s=>{const x=l.filter(i=>i.o.s===s);return x.length?`<div class="sh"><span>${ST[s][0]} <span style="font-weight:400;font-size:15px">${ext(HOME[s],'open cart','Open your '+ST[s][0]+' cart')}</span></span><span>${usd(x.reduce((a,i)=>a+i.n*i.c,0))}</span></div>`+x.map(({p,o,n,c})=>`<div class="li"><div><div>${esc(p.name)}</div>${o.url?`<div style="font-size:15px">${ext(o.url,'View at '+ST[s][0],`${p.name} at ${ST[s][0]}`)}</div>`:''}<span class="mut"><b class="${c/o.ct<=target(p)+1e-9?'ok':'no'}">${m(c/o.ct)} each</b>, ${n*o.ct} units, ${usd(c*n)}</span></div><div class="q"><button data-a="dec" data-k="${esc(k(o))}" aria-label="One less ${esc(p.name)}">−</button><span>${n}</span><button data-a="inc" data-k="${esc(k(o))}" aria-label="One more ${esc(p.name)}">+</button></div></div>`).join(''):''}).join('')}
+ <div class="sh"><span>Total before tax</span><span>${usd(l.reduce((a,i)=>a+i.n*i.c,0))}</span></div>
+ <div style="margin-top:18px">${helper?`<button class="btn p" data-a="club" style="width:100%">Add these to my club carts</button><p class="mut" id="clubmsg">You'll confirm first. Nothing is ever ordered.</p>`:'<p class="mut">Use the links above to open each item at its club and add it to your cart there.</p>'}</div>
+ <div class="row"><button class="btn" data-a="csv">Download CSV</button><button class="btn" data-a="copy">Copy CSV</button><button class="link" data-a="empty">Empty cart</button></div><div id="csvbox"></div>`:'<p>Your cart is empty. Tap Add next to a store to start a list.</p>'}</div>`}
+const show=d=>{if(!d.open)d.showModal()};
+function detail(p){open=p.id;$('dlg').innerHTML=head(p.name)+`<div class="db"><p class="mut" style="margin-top:0">${esc(p.size)}. Target ${m(target(p))} per ${esc(p.unit)}.${p.img&&photo(p)===p.img+'.jpg'?` <a href="https://world.openfoodfacts.org/product/${esc(p.img.split('/')[1])}" target="_blank" rel="noopener" style="color:inherit">Photo source</a>`:''}</p>${p.offers.map(o=>`<div class="li"><div><b>${ST[o.s][0]}</b><div class="mut">${o.ct} individual ${esc(p.unit)}${/s$/.test(p.unit)?'':'s'} per case. Regular ${usd(o.reg)} (${m(o.reg/o.ct)} each)${o.off?`<br>${o.s==='B'?'Clip the coupon':'Sale'}: ${usd(o.off)} off, ${usd(o.reg-o.off)} (${m((o.reg-o.off)/o.ct)} each)`:''}${o.ck?`<br>Checked ${day(o.ck)}`:''}${o.note?'<br>'+esc(o.note[0].toUpperCase()+o.note.slice(1)):''}${o.wh?'<br>Also sold in warehouses, where the price is often different':''}</div>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener" style="color:inherit;font-weight:500">Open at ${ST[o.s][0]}</a>`:''}</div></div><details${S.price[k(o)]!=null?' open':''}><summary>Paid a different price in the club?</summary><label>Shelf price for the case $ <input class="f" style="width:110px" type="number" min="0" step="0.01" inputmode="decimal" data-price="${esc(k(o))}" value="${S.price[k(o)]??''}" placeholder="${(o.reg-o.off).toFixed(2)}"></label><p class="mut">The shop uses this instead of the website price until you clear it.</p></details>`).join('')}
+ <div class="row">${p.custom?`${linked?'<button class="btn p" data-a="pubitem">Add for everyone</button>':''}<button class="link" data-a="del">Delete this item</button>`:linked?`<label class="link">Change picture<input type="file" accept="image/*" id="nP2" hidden></label>${shared?.pics?.[p.id]?'<button class="link" data-a="oldpic">Use the first picture</button>':''}<button class="link" data-a="gone">Remove for everyone</button>`:''}</div></div>`;show($('dlg'))}
+function profile(){const t=taste(),bars=(o,nm)=>{const e=Object.entries(o).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),x=Math.max(...e.map(i=>Math.abs(i[1])),1);return e.map(([i,v])=>`<div class="tb"><span>${esc(nm(i))}</span><i class="${v<0?'n':''}" style="width:${Math.abs(v)/x*100}%"></i><span>${v>0?'+':''}${v}</span></div>`).join('')};
+ const v=Object.entries(S.votes).filter(x=>x[1]&&find(x[0])),li=(s,h)=>{const x=v.filter(i=>i[1]===s);return x.length?`<h3 style="margin-top:20px;font-weight:700">${h}</h3>`+x.map(([i])=>`<div class="li"><span>${esc(find(i).name)}</span><button class="link" data-a="unvote" data-v="${esc(i)}">Remove</button></div>`).join(''):''};
+ $('dlg').innerHTML=head('My taste profile')+`<div class="db">${v.length?`<p style="margin-top:0">“Best for you” moves brands and categories up or down using these scores, along with price.</p><h3 style="font-weight:700">Brands</h3>${bars(t.b,x=>x)}<h3 style="font-weight:700;margin-top:18px">Categories</h3>${bars(t.c,x=>CAT[x])}${li(1,'Thumbs up')}${li(-1,'Thumbs down')}<p><button class="link" data-a="reset">Clear all votes</button></p>`:'<p>No votes yet. Use the thumbs on any item and “Best for you” will start favoring the brands and categories you like.</p>'}</div>`;show($('dlg'))}
+function form(){$('dlg').innerHTML=head('Add an item')+`<form class="db fm" id="nf"><label class="full">Name<input class="f" id="nN" required maxlength="80"></label><label>Brand<input class="f" id="nB" maxlength="30"></label><label>Category<select id="nC">${Object.entries(CAT).map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select></label><label>Store<select id="nS">${Object.entries(ST).map(([i,[n]])=>`<option value="${i}">${n}</option>`).join('')}</select></label><label>Size<input class="f" id="nZ" maxlength="30" placeholder="1 oz"></label><label>Case price $<input class="f" id="nP" type="number" min="0.01" step="0.01" required inputmode="decimal"></label><label>Units per case<input class="f" id="nU" type="number" min="2" step="1" required inputmode="numeric"></label><label class="full">Store page link (needed for price updates)<input class="f" id="nL" type="url" placeholder="https://"></label><label class="full">Picture (optional)<input class="f" id="nI" type="file" accept="image/*"></label><p class="mut full" style="margin:0">Without one, a known brand uses a photo from this list.</p><button class="btn p full">Add item</button></form>`;
+ let d={};try{d=JSON.parse(sessionStorage.nf||'{}')}catch{}for(const i in d)if($(i))$(i).value=d[i];show($('dlg'))}
+// The product number inside a club's link, so refreshes can find the item.
+const pid=(s,l)=>{if(!new RegExp('^https://(www\\.)?'+{C:'costco',S:'samsclub',B:'bjs'}[s]+'\\.com/').test(l))return'';const q=l.split(/[?#]/)[0],x=s==='C'?q.match(/\.product\.(\d+)|\/p\/.*?(\d{6,12})\/?$/):s==='S'?q.match(/\/ip\/(?:.*\/)?(\d{6,})\/?$/):q.match(/\/product\/.*?(\d{6,19})\/?$/);const i=x&&(x[1]||x[2])||'';return s==='B'&&i.length===19?i.slice(9):i};
+const today=()=>{const t=new Date();return[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+async function shrink(f){try{const b=await createImageBitmap(f),z=Math.min(1,240/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch{}}
+document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const fi=$('nI').files[0],pic=fi&&await shrink(fi);if(!$('nN'))return;const c=$('nC').value,l=$('nL').value.trim(),id='my-'+Date.now().toString(36),s=$('nS').value,oid=pid(s,l),dup=oid&&all().find(p=>p.offers.some(o=>o.s===s&&o.id===oid)),n=$('nN').value.trim();
+ if(dup){$('dlg').close();toast(dup.name+' already has that '+ST[s][0]+' product.');return}
+ S.custom.push({id,custom:true,cat:c,name:n,brand:$('nB').value.trim()||n.split(' ')[0],size:$('nZ').value.trim()||'size not set',unit:{chips:'bag',nuts:'bag',candy:'bar',bars:'bar',soda:'can',energy:'can',water:'bottle',sports:'bottle',tea:'bottle'}[c]||'pack',color:'#7a5a3a',...(pic&&{pic}),offers:[{s,id:oid||id,ck:today(),reg:+$('nP').value,off:0,ct:Math.max(1,Math.round(+$('nU').value)),url:/^https:\/\//.test(l)?l:''}]});
+ try{sessionStorage.removeItem('nf')}catch{}$('dlg').close();Object.assign(S.ui,{q:'',cat:c,deal:'',liked:false,stores:'CSB'});$('q').value='';save();refresh();toast(fi&&!pic?n+' added, but that picture could not be read.':n+' added'+(linked?' for you. Open Details to add it for everyone.':''))});
+function vote(id,v){const o=S.votes[id]||0,n=o===v?0:v;const put=x=>{if(x)S.votes[id]=x;else delete S.votes[id];save();draw()};put(n);toast(n>0?'Liked. Similar items will rank higher.':n<0?(S.ui.hide?'Hidden from your list.':'Thumbs down saved.'):'Vote removed.',()=>put(o))}
+document.addEventListener('click',async e=>{
+ if(e.target.nodeName==='DIALOG'){e.target.close();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.closest('article')?.dataset.id,K=b.dataset.k,u=S.ui;
+ const qty=d=>{const n=(S.cart[K]||0)+d;if(n>0)S.cart[K]=n;else delete S.cart[K];save();draw()};
+ if(a==='cat'){u.cat=b.dataset.v;save();refresh();document.querySelector(`#cats [data-v=${u.cat}]`).focus()}
+ else if(a==='store'){const s=b.dataset.v,n=u.stores.includes(s)?u.stores.replace(s,''):u.stores+s;if(!n)return toast('Keep at least one store on.');u.stores=n;save();refresh();document.querySelector(`#stores [data-v=${s}]`).focus()}
+ else if(a==='deal'){const t=b.dataset.v;u.deal=u.deal.includes(t)?u.deal.replace(t,''):u.deal+t;save();refresh();document.querySelector(`#deals [data-v=${t}]`).focus()}
+ else if(a==='club')fill();
+ else if(a==='up')vote(id,1);else if(a==='down')vote(id,-1);
+ else if(a==='add'){qty(1);toast('Added to cart',()=>{qty(-1)})}
+ else if(a==='inc'||a==='dec'){qty(a==='inc'?1:-1);cart();[...$('cart').querySelectorAll('[data-k]')].find(x=>x.dataset.a===a&&x.dataset.k===K)?.focus()}
+ else if(a==='cart'){cart();show($('cart'))}
+ else if(a==='empty'){const c=S.cart;S.cart={};save();draw();$('cart').close();toast('Cart emptied',()=>{S.cart=c;save();draw()})}
+ else if(a==='close')b.closest('dialog').close();
+ else if(a==='reload')reload();
+ else if(a==='more'){shown+=48;draw()}
+ else if(a==='det')detail(find(id));else if(a==='taste')profile();else if(a==='new')form();
+ else if(a==='unvote'){delete S.votes[b.dataset.v];save();refresh(1);profile()}
+ else if(a==='reset'){const v=S.votes;S.votes={};save();refresh();$('dlg').close();toast('Votes cleared',()=>{S.votes=v;save();refresh()})}
+ else if(a==='del'){const c=S.custom,p=find(open);S.custom=c.filter(x=>x!==p);for(const o of p.offers)delete S.cart[k(o)];$('dlg').close();save();refresh();toast('Item deleted',()=>{S.custom=c;save();refresh()})}
+ else if(a==='pubitem'){const p=find(open);$('dlg').close();pub({add:p},p.name+' added for everyone')}
+ else if(a==='oldpic'){const i=open;$('dlg').close();pub({pic:[i,'']},'First picture is back for everyone')}
+ else if(a==='gone'){const p=find(open);$('dlg').close();pub({gone:p.id},p.name+' removed for everyone',{back:p.id})}
+ else if(a==='clear'){Object.assign(u,{q:'',cat:'all',deal:'',liked:false,stores:'CSB'});$('q').value='';save();refresh()}
+ else if(a==='csv'||a==='copy'){const t=csv();if(a==='csv'){const l=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));l.href=u;l.download='vending-shopping-list.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);b.textContent='Downloaded';return}
+  $('csvbox').innerHTML='<textarea readonly aria-label="Shopping list as CSV"></textarea>';const x=$('csvbox').firstChild;x.value=t;x.select();try{await navigator.clipboard.writeText(t);$('csvbox').insertAdjacentHTML('afterbegin','<p class="ok">Copied. Paste it into a spreadsheet, or save it as a .csv file.</p>')}catch{$('csvbox').insertAdjacentHTML('afterbegin','<p>Select and copy the text below.</p>')}}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){S.ui.q=t.value;save();refresh()}
+ else if(t.id==='tS'||t.id==='tD'){if(t.value!==''&&+t.value>=0){S[t.id]=+t.value;save();refresh()}}
+ else if(t.dataset.price){const v=t.value;if(v!==''&&+v>0)S.price[t.dataset.price]=+v;else delete S.price[t.dataset.price];save();refresh(1)}
+ else if(t.form?.id==='nf'){const d={};for(const x of t.form.elements)if(x.id&&x.type!=='file')d[x.id]=x.value;try{sessionStorage.nf=JSON.stringify(d)}catch{}}});
+document.addEventListener('change',async e=>{const i=e.target.id;if(i==='nP2'){const id=open,u=e.target.files[0]&&await shrink(e.target.files[0]);$('dlg').close();if(u)pub({pic:[id,u]},'Picture changed for everyone');else toast('That picture could not be read. Try a JPEG or PNG.');return}
+ if(['sales','liked','hide'].includes(i)){S.ui[i]=e.target.checked;save();refresh()}else if(i==='sort'){S.ui.sort=e.target.value;save();refresh()}else if(i==='tS'||i==='tD')e.target.value=(+S[i]).toFixed(2)});
+
+const day=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const newest=()=>base.flatMap(p=>p.offers.map(o=>o.ck)).sort().pop()||'';
+function age(){const c=newest(),n=Math.floor((Date.now()-new Date(c+'T00:00'))/864e5);$('age').textContent=`Prices checked ${day(c)}${n>7?`, ${n} days ago, so some may have changed`:''}.`}
+// Saved price checks sit on top of products.json: one kept in this browser, one shared through the page.
+let mine=null,shared=null,linked=false,helper=false,going=false,prog={};
+try{mine=JSON.parse(localStorage.getItem('vend-prices-1'))}catch{}
+try{shared=JSON.parse(localStorage.getItem('vend-shared-1'))}catch{}
+const okp=v=>Array.isArray(v)&&+v[0]>0&&+v[1]>=0&&+v[1]<+v[0]&&/^\d{4}-\d\d-\d\d$/.test(v[2]);
+let raw=[];
+// shared.json holds what the owner saved for everyone: newer prices, added items and removed items.
+const txt=(v,n)=>String(v??'').slice(0,n);
+function clean(p){try{const o=p.offers.filter(o=>ST[o.s]&&+o.reg>0&&+o.ct>0).map(o=>({s:o.s,id:txt(o.id,40),reg:+o.reg,off:+o.off>=0&&+o.off<+o.reg?+o.off:0,ct:+o.ct,url:/^https:\/\//.test(o.url)?o.url:'',ck:/^\d{4}-\d\d-\d\d$/.test(o.ck)?o.ck:''}));
+ return CAT[p.cat]&&p.name&&o.length?{id:txt(p.id,40),cat:p.cat,name:txt(p.name,80),brand:txt(p.brand,30),size:txt(p.size,30),unit:/^(bag|bar|pack|can|bottle|cup)$/.test(p.unit)?p.unit:'pack',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#7a5a3a',...(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic||'')&&{pic:p.pic}),shared:true,offers:o}:null}catch{return null}}
+function lay(){const gone=new Set(shared?.gone||[]),extra=(shared?.items||[]).map(clean).filter(Boolean),ids=new Set(extra.map(p=>p.id));
+ base=JSON.parse(JSON.stringify(raw)).concat(extra).filter(p=>!gone.has(p.id));if(S.custom.some(p=>ids.has(p.id))){S.custom=S.custom.filter(p=>!ids.has(p.id));save()}
+ for(const l of[mine,shared].filter(x=>x&&x.prices).sort((a,b)=>a.at-b.at))for(const p of base)for(const o of p.offers){const v=l.prices[k(o)];if(okp(v)&&v[2]>=o.ck){o.reg=+v[0];o.off=+v[1];o.ck=v[2]}}age()}
+const getj=async f=>{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+// The last copy is kept because the website takes a minute to show something just saved.
+const keep=s=>{shared=s;try{localStorage.setItem('vend-shared-1',JSON.stringify(s))}catch{}};
+async function load(){raw=await getj('products.json');try{const s=await getj('shared.json');if((s.at||0)>=(shared?.at||0))keep(s)}catch{}lay()}
+let pt;const say=(m,x)=>window.postMessage({vendShop:1,type:m,...x},'*');
+function setGoing(g){going=g;$('rl').textContent=g?'Stop':'Refresh prices';if(!g)$('prog').textContent=''}
+function hello(){return new Promise(r=>{helper=false;say('hello');let n=0;const t=setInterval(()=>{if(helper||++n>12){clearInterval(t);r(helper)}},100)})}
+async function reload(){
+ if(going){say('stop');$('prog').textContent='Stopping…';return}
+ const b=$('rl');b.disabled=true;const h=await hello();b.disabled=false;
+ if(h){prog={};setGoing(true);$('prog').textContent='Opening the three clubs…';say('start',{names:base.flatMap(p=>p.offers.map(o=>[k(o),p.name]))});return}
+ try{const w=JSON.stringify(base);await load();refresh(1);nohelper(JSON.stringify(base)!==w)}catch{toast('Could not refresh. Your current prices are still here.')}}
+function nohelper(ch){toast(ch?'Newer prices loaded.':'You already have the newest saved prices.')}
+async function take(d,quiet){
+ const p={...mine?.prices},ck=today();let seen=0,moved=0,odd=0;
+ const fresh={},pics={};for(const x of base)for(const o of x.offers){if(CLUBPIC.test(d.imgs?.[k(o)]||''))pics[k(o)]=d.imgs[k(o)];const v=d.prices[k(o)];if(!v)continue;const n=[+v[0],+v[1],ck],cur=o;if(!okp(n))continue;
+  if(n[0]/o.reg<.4||n[0]/o.reg>2.5){odd++;continue}seen++;if(cur.reg!==n[0]||cur.off!==n[1])moved++;p[k(o)]=fresh[k(o)]=n}
+ if(seen){mine={at:d.at,prices:p,imgs:{...mine?.imgs,...pics}};try{localStorage.setItem('vend-prices-1',JSON.stringify(mine))}catch{}lay();refresh(1)}
+ const sent=seen&&linked?await put({prices:fresh,imgs:pics}):null;if(quiet&&!sent?.err)return;
+ const st=d.clubs||{},nm=x=>Object.keys(ST).filter(s=>st[s]===x).map(s=>ST[s][0]).join(' and '),total=base.reduce((a,x)=>a+x.offers.length,0);
+ $('dlg').innerHTML=head(seen?'Prices refreshed':'No prices came back')+`<div class="db"><p style="margin-top:0"><b>${seen} of ${total} prices checked, ${moved} changed.</b></p>${nm('check')?`<p>${nm('check')} wants to confirm you're a person. Answer it in the tab that was left open, then press Refresh prices again.</p>`:''}${nm('empty')?`<p>${nm('empty')} showed no products. Its website may be down or may have changed.</p>`:''}${nm('closed')?`<p>The ${nm('closed')} tab was closed before it finished.</p>`:''}${odd?`<p>Prices that looked wrong: ${odd}. The old ones were kept.</p>`:''}${seen<total?'<p class="mut">Anything not seen keeps its old price and date, shown under Details.</p>':''}${sent?.ok?'<p class="ok"><b>Saved for everyone.</b> Other people see these prices in a few minutes.</p>':sent?`<p class="no"><b>Not saved for everyone.</b> ${esc(sent.err)}</p>`:seen?'<p>These prices are only in this browser. To save them for everyone, click the price helper icon in Chrome and connect it to this website.</p>':''}</div>`;show($('dlg'))}
+// Asks the helper to save something for everyone. Resolves {ok} or {err}.
+let waits={},wn=0;const put=x=>new Promise(r=>{const n=++wn;waits[n]=v=>{delete waits[n];if(v.ok&&v.shared){keep(v.shared);lay();refresh(1)}r(v)};say('save',{n,change:x});setTimeout(()=>waits[n]?.({err:'The helper did not answer. Reload the page and try again.'}),45e3)});
+async function pub(x,done,undo){toast('Saving for everyone…');const v=await put(x);toast(v.ok?done:v.err,v.ok&&undo?()=>pub(undo,'Put back for everyone'):null)}
+async function fill(){const m=$('clubmsg'),h=await hello();if(!h){m.textContent='The price helper did not answer. Reload the page and try again.';return}
+ const it=lines().filter(({o})=>/^\d+$/.test(o.id)).map(({p,o,n})=>({s:o.s,id:o.id,qty:n,name:p.name}));if(!it.length){m.textContent='Items you added yourself have no store listing to use.';return}
+ say('cart',{items:it});m.textContent='Confirm in the helper window that just opened.'}
+window.addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d||d.vendHelper!==1)return;
+ if(d.type==='ready'){helper=true;linked=!!d.linked;$('rl').hidden=false;if(d.running&&!going)setGoing(true);if(d.last&&raw.length&&d.last.at>(mine?.at||0))take(d.last,true)}
+ else if(d.type==='progress'){if(!going)setGoing(true);prog[d.club]=`${ST[d.club]?.[0]} ${+d.done} of ${+d.of}`;$('prog').textContent='Checked so far: '+Object.values(prog).join(', ')}
+ else if(d.type==='saved')waits[d.n]?.(d);
+ else if(d.type==='done'){setGoing(false);take(d)}});
+controls();
+load().then(()=>{refresh();let n=0;const t=setInterval(()=>{if(helper||++n>8)clearInterval(t);else say('hello')},400)}).catch(()=>{$('count').textContent='The price list did not load. Reload the page to try again.'});
+}
+</script></body></html>
