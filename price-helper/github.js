@@ -10,10 +10,13 @@ export async function call(site, path, opt = {}) {
   if (r.status === 404) throw Error('GitHub could not find that repository or file with this key.');
   return r;
 }
-// Lets the helper talk to the shop page, and only that page.
+// The shop this helper works with straight away, without any setup. It comes from manifest.json.
+export const SHOP = chrome.runtime.getManifest().content_scripts[0].matches[0].slice(0, -1);
+// Lets the helper talk to another shop's page too, and only that page.
 export async function attach(site) {
   const u = new URL(site.url);
   await chrome.scripting.unregisterContentScripts({ ids: ['shop'] }).catch(() => {});
+  if ((u.origin + u.pathname).startsWith(SHOP)) return; // already covered
   await chrome.scripting.registerContentScripts([{ id: 'shop', matches: [u.protocol + '//' + u.hostname + u.pathname + '*'], js: ['bridge.js'], runAt: 'document_idle' }]);
 }
 const okPrice = v => Array.isArray(v) && +v[0] > 0 && +v[1] >= 0 && +v[1] < +v[0] && /^\d{4}-\d\d-\d\d$/.test(v[2]);
@@ -47,7 +50,7 @@ const enc = s => { const b = new TextEncoder().encode(s); let o = ''; for (let i
 // Reads a file from the repository, always the newest copy.
 export async function load(file) {
   const { site } = await chrome.storage.local.get('site');
-  if (!site?.token) throw Error('The price helper is not connected to this website yet. Click its icon in Chrome.');
+  if (!site?.token) throw Error('The price helper is not connected to this website yet. Right-click its icon in Chrome and choose Options.');
   return (await call(site, '/contents/' + file, { headers: { Accept: 'application/vnd.github.raw+json' } })).json();
 }
 let queue = Promise.resolve();
@@ -55,7 +58,7 @@ let queue = Promise.resolve();
 export function save(change) { const p = queue.then(() => write(change)); queue = p.catch(() => {}); return p; }
 async function write(change) {
   const { site } = await chrome.storage.local.get('site');
-  if (!site?.token) throw Error('The price helper is not connected to this website yet. Click its icon in Chrome.');
+  if (!site?.token) throw Error('The price helper is not connected to this website yet. Right-click its icon in Chrome and choose Options.');
   for (let n = 0; n < 3; n++) {
     const { sha } = await (await call(site, '/contents/shared.json')).json();
     const old = await (await call(site, '/git/blobs/' + sha, { headers: { Accept: 'application/vnd.github.raw+json' } })).json();

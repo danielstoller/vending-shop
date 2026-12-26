@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Vending shop price helper",
-  "version": "4.0",
-  "description": "Keeps a vending snack shop website up to date with prices and new products from Costco, Sam's Club and BJ's, and fills club carts.",
+  "version": "5.0",
+  "description": "Fills your Costco, Sam's Club and BJ's carts from the snack shop. With the owner's key, it also keeps the shop's prices and products up to date.",
   "permissions": [
     "scripting",
     "storage",
@@ -18,6 +18,16 @@
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://danielstoller.github.io/vending-shop/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ],
   "action": {
     "default_title": "Vending shop price helper"
   },

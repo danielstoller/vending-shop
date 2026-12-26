@@ -1,4 +1,4 @@
-import { save, attach } from './github.js';
+import { save, attach, SHOP } from './github.js';
 import { everything, publish } from './sync.js';
 const TERMS = ['chips variety pack', 'full size candy bars', 'cookies snack packs', 'crackers snack packs', 'granola bars',
   'nuts snack packs', 'soda cans', 'energy drinks', 'sports drinks', 'iced tea bottles'];
@@ -100,13 +100,18 @@ async function flag() {
 }
 chrome.alarms.get('check').then(a => a || chrome.alarms.create('check', { delayInMinutes: 1, periodInMinutes: 180 }));
 chrome.alarms.onAlarm.addListener(async () => { await flag(); await due(); });
+// Only the website this computer's key belongs to may change anything. Every other page can just fill carts.
+async function owns(p) {
+  const { site } = await chrome.storage.local.get('site');
+  return !!(site?.repo && site.token && site.url && (p.sender?.url || '').toLowerCase().startsWith(site.url.toLowerCase()));
+}
 chrome.runtime.onConnect.addListener(p => {
   ports.add(p);
   p.onDisconnect.addListener(() => ports.delete(p));
   p.onMessage.addListener(async m => {
     if (m.type === 'hello') {
-      const all = await chrome.storage.local.get(['site', 'last']);
-      p.postMessage({ type: 'ready', linked: !!(all.site?.repo && all.site.token), running: !!run, last: all.last });
+      const { last } = await chrome.storage.local.get('last');
+      p.postMessage({ type: 'ready', linked: await owns(p), running: !!run, last });
     } else if (m.type === 'start' && !run) {
       run = { stop: false, names: (Array.isArray(m.names) ? m.names : []).filter(x => /^[CSB]:\d{5,12}$/.test(x?.[0])).slice(0, 2000).map(([k, n]) => [k, String(n).slice(0, 80)]) }; // set before waiting so a second press cannot start another run
       go();
@@ -119,18 +124,19 @@ chrome.runtime.onConnect.addListener(p => {
       chrome.windows.create({ url: 'fill.html', type: 'popup', width: 560, height: 720 });
     }
     else if (m.type === 'save') {
-      let v; try { v = { ok: true, shared: await save(m.change) }; } catch (e) { v = { err: e.message }; }
+      let v; try { if (!await owns(p)) throw Error('This computer has no key for this shop.'); v = { ok: true, shared: await save(m.change) }; } catch (e) { v = { err: e.message }; }
       p.postMessage({ type: 'saved', n: m.n, ...v });
     }
     else if (m.type === 'stop' && run) run.stop = true;
   });
 });
-// The icon opens the shop once it is connected, and the settings until then.
+// The icon opens the shop. Settings are under Options.
 chrome.action.onClicked.addListener(async () => {
   const { site } = await chrome.storage.local.get('site');
-  if (site?.token) chrome.tabs.create({ url: site.url }); else chrome.runtime.openOptionsPage();
+  chrome.tabs.create({ url: site?.url || SHOP });
 });
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   const { site } = await chrome.storage.local.get('site');
-  if (site?.token) attach(site); else chrome.runtime.openOptionsPage(); // Chrome drops the connection when the helper is updated
+  if (site?.url) attach(site); // Chrome drops the connection when the helper is updated
+  else if (reason === 'install') chrome.tabs.create({ url: SHOP }); // nothing to set up, so go straight to the shop
 });

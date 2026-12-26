@@ -2,7 +2,7 @@ import { call, attach } from './github.js';
 const $ = i => document.getElementById(i);
 const say = (t, c = '') => { $('msg').textContent = t; $('msg').className = c; };
 let saved = (await chrome.storage.local.get('site')).site, typed = !!saved;
-if (saved) { $('repo').value = saved.repo; $('url').value = saved.url; $('token').placeholder = 'Saved. Leave empty to keep it.'; $('off').hidden = !saved.token; $('auto').checked = saved.auto !== false; }
+if (saved) { $('repo').value = saved.repo || ''; $('url').value = saved.url; if (saved.token) $('token').placeholder = 'Saved. Leave empty to keep it.'; $('off').hidden = false; $('auto').checked = saved.auto !== false; }
 $('auto').onchange = async () => { if (saved) { saved.auto = $('auto').checked; await chrome.storage.local.set({ site: saved }); say(saved.auto ? 'It will update by itself.' : 'It will only update when you press Refresh prices.'); } };
 const repo = () => $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/*$/, '');
 $('url').oninput = () => { typed = true; };
@@ -15,8 +15,10 @@ if (saved) $('repo').oninput();
 $('f').onsubmit = async e => {
   e.preventDefault();
   const site = { repo: repo(), url: $('url').value.trim().replace(/[?#].*$/, '').replace(/[^/]*\.html$/, ''), token: $('token').value.trim() || saved?.token, auto: $('auto').checked, since: Date.now() };
-  if (!/^[\w.-]+\/[\w.-]+$/.test(site.repo)) return say('Type the repository as owner/name.', 'bad');
-  if (!site.token) return say('Paste a GitHub key.', 'bad');
+  const cartOnly = !site.repo && !$('token').value.trim();
+  if (cartOnly) { delete site.token; delete site.repo; }
+  if (!cartOnly && !/^[\w.-]+\/[\w.-]+$/.test(site.repo)) return say('Type the repository as owner/name.', 'bad');
+  if (!cartOnly && !site.token) return say('Paste a GitHub key.', 'bad');
   if (!site.url.endsWith('/')) site.url += '/';
   const u = new URL(site.url), origin = u.protocol + '//' + u.hostname + '/*';
   if (u.protocol !== 'https:' && u.hostname !== 'localhost') return say('The website address must start with https://', 'bad');
@@ -24,6 +26,12 @@ $('f').onsubmit = async e => {
   if (!await chrome.permissions.request({ origins: [origin] })) return say('Chrome needs your OK to work on that website.', 'bad');
   $('go').disabled = true; say('Checking…');
   try {
+    if (cartOnly) {
+      await attach(site);
+      await chrome.storage.local.set({ site }); saved = site;
+      $('token').placeholder = 'github_pat_…'; $('off').hidden = false; $('go').disabled = false;
+      return say('Done. Open that shop and use the button in its cart.', 'ok');
+    }
     await call(site, '/contents/shared.json');
     // Storing a loose scrap of text changes nothing on the website, but GitHub only allows it if the key can save.
     const t = await call(site, '/git/blobs', { method: 'POST', body: JSON.stringify({ content: 'ok' }) });
@@ -38,5 +46,5 @@ $('f').onsubmit = async e => {
 $('off').onclick = async () => {
   await chrome.scripting.unregisterContentScripts({ ids: ['shop'] }).catch(() => {});
   await chrome.storage.local.remove('site'); saved = null; $('off').hidden = true; $('f').reset(); $('token').placeholder = 'github_pat_…'; typed = false;
-  say('Disconnected. The key was deleted from this browser. You can also delete it on GitHub.');
+  say('Disconnected. Any key was deleted from this browser. You can also delete it on GitHub. Filling carts from the main shop still works.');
 };
