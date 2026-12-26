@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Vending shop price helper",
+  "version": "4.0",
+  "description": "Keeps a vending snack shop website up to date with prices and new products from Costco, Sam's Club and BJ's, and fills club carts.",
+  "permissions": [
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.costco.com/*",
+    "https://www.samsclub.com/*",
+    "https://www.bjs.com/*",
+    "https://api.github.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Vending shop price helper"
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*"
+  ],
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  }
+}

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Price helper settings</title><style>
+:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}
+header{background:#ffd12b;color:#1b1813;padding:18px 24px}h1{margin:0;font-size:24px}main{padding:12px 24px 40px;max-width:640px}
+label{display:block;font-weight:600;margin-top:20px}input{display:block;width:100%;min-height:46px;padding:0 12px;font:inherit;border:1px solid #8888;border-radius:8px;margin-top:6px}
+small{display:block;font-size:14px;font-weight:400;margin-top:4px}a{color:inherit}.ok{color:light-dark(#0a7a4c,#67d3ad)}.bad{color:light-dark(#c81e2c,#ff8a86)}
+button{min-height:48px;padding:0 22px;margin-top:22px;border:0;border-radius:8px;background:#ffd12b;color:#1b1813;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+#off{background:none;color:inherit;text-decoration:underline;font-weight:400}
+</style></head><body><header><h1>Connect to your shop website</h1></header><main>
+<p>This lets Refresh prices save new prices for everyone who opens the website. You only do it once on each computer.</p>
+<form id="f"><label>GitHub repository<input id="repo" placeholder="my-shop/vending-shop" autocomplete="off" spellcheck="false" required><small>The part after github.com/ in the repository's address.</small></label>
+<label>Website address<input id="url" type="url" placeholder="https://my-shop.github.io/vending-shop/" autocomplete="off" required><small>Filled in for you. Change it only if the site lives somewhere else.</small></label>
+<label>GitHub key<input id="token" type="password" autocomplete="off" placeholder="github_pat_…"><small><a id="make" href="https://github.com/settings/personal-access-tokens/new" target="_blank">Make a key on GitHub</a>. Choose “Only select repositories”, pick this repository, and check that Contents is “Read and write”. The key is kept in this browser and sent only to GitHub.</small></label>
+<label style="font-weight:400;display:flex;gap:10px;align-items:start"><input type="checkbox" id="auto" checked style="width:20px;min-height:24px;margin:0;flex:none"><span>Update by itself once a week, whenever Chrome is open. It opens three tabs in the background for several minutes, then closes them.</span></label>
+<button id="go">Connect</button> <button type="button" id="off" hidden>Disconnect</button></form><p id="msg" role="status"></p></main><script type="module" src="settings.js"></script></body></html>

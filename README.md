@@ -25,9 +25,9 @@ There is nothing to install and no account to make. Their cart, votes and target
 
 The price helper is a small Chrome extension that saves new prices and snacks to this website. Only add it to a laptop you trust, because it can change the shop for everyone.
 
-You need Google Chrome on their laptop, the `price-helper` folder (it is not in this repository, so get it from the shop's owner), and the owner present to sign in to GitHub.
+You need Google Chrome on their laptop, and the shop's owner there to sign in to GitHub.
 
-1. Copy the `price-helper` folder to their laptop, somewhere it can stay, such as Documents. Chrome stops running the helper if the folder is moved or deleted.
+1. On their laptop, **[download the files](https://github.com/danielstoller/vending-shop/archive/refs/heads/main.zip)** and unzip them. Move the `price-helper` folder inside somewhere it can stay, such as Documents. Chrome stops running the helper if that folder is moved or deleted. The rest of the download can be deleted.
 2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** at the top right.
 3. Click **Load unpacked** and choose the `price-helper` folder. A settings page opens.
 4. Under **GitHub repository**, type `danielstoller/vending-shop`. The website address fills itself in.
@@ -39,7 +39,11 @@ You need Google Chrome on their laptop, the `price-helper` folder (it is not in 
 7. Open the shop and press **Refresh prices** to test it. This takes several minutes.
 8. The owner signs out of GitHub on that laptop.
 
-After that, it updates once a week while Chrome is open. To stop, right-click the helper's icon, choose **Options**, press **Disconnect**, and delete that laptop's key on GitHub.
+After that, it updates once a week while Chrome is open.
+
+**To get a newer helper later:** download again, replace the files in the `price-helper` folder, and press the helper's reload arrow in `chrome://extensions`. The connection is kept.
+
+**To stop:** right-click the helper's icon, choose **Options**, press **Disconnect**, and delete that laptop's key on GitHub.
 
 ### C. Make their own copy
 
