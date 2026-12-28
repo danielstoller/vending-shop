@@ -121,7 +121,7 @@ textarea{width:100%;height:130px;font:13px/1.4 ui-monospace,monospace;background
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ST={C:["Costco","#0a5fae"],S:["Sam's Club","#1b8fd1"],B:["BJ's","#c81e2c"]};
-const CAT={chips:'Chips',candy:'Candy',cookies:'Cookies',crackers:'Crackers',bars:'Bars',nuts:'Nuts',soda:'Soda',energy:'Energy',sports:'Sports drinks',tea:'Tea and juice'};
+const CAT={chips:'Chips',candy:'Candy',cookies:'Cookies',bakery:'Cakes and pastries',crackers:'Crackers',bars:'Bars',nuts:'Nuts',soda:'Soda',energy:'Energy',sports:'Sports drinks',tea:'Tea and juice'};
 const DR=new Set(['soda','energy','sports','tea']);
 const KEY='vend-shop-1',FRESH=()=>({at:0,votes:{},cart:{},price:{},custom:[],tS:.5,tD:1,ui:{q:'',cat:'all',stores:'CSB',deal:'',sales:true,liked:false,hide:true,sort:'you'}});
 let S=FRESH(),base=[],order=[],shown=48,open=null,tt;
@@ -148,7 +148,8 @@ const brandPic=p=>{const n=' '+norm(p.brand+' '+p.name)+' ',w=n.trim().split(' '
 const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 // Store photos load straight from the clubs. If one is gone, the next choice takes its place.
 const CLUBPIC=/^https:\/\/(gdx-assets\.costco\.com|i5\.samsclubimages\.com|bjs\.scene7\.com)\/[^\s"'<>]+$/,dead=new Set();
-const storePic=p=>{if(shared?.storePhotos===false)return;for(const s of'SCB')for(const o of p.offers)if(o.s===s)for(const l of[mine,shared].filter(Boolean).sort((a,b)=>b.at-a.at)){const u=l.imgs?.[k(o)];if(CLUBPIC.test(u||'')&&!dead.has(u))return u}};
+const storePic=p=>{if(shared?.storePhotos===false)return;for(const s of'SCB')for(const o of p.offers)if(o.s===s)for(const l of[mine,shared].filter(Boolean).sort((a,b)=>b.at-a.at)){const u=l.imgs?.[k(o)];if(CLUBPIC.test(u||'')&&!dead.has(u))return u}
+ for(const o of p.offers)if(CLUBPIC.test(o.im||'')&&!dead.has(o.im))return o.im};
 const photo=p=>{for(const u of[shared?.pics?.[p.id],p.pic])if(JPG.test(u||''))return u;const s=storePic(p);if(s)return s;if(p.img)return p.img+'.jpg';const b=brandPic(p);return b&&b+'.jpg'};
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!CLUBPIC.test(i.getAttribute('src'))||!i.closest('[data-id]'))return;dead.add(i.getAttribute('src'));const p=find(i.closest('[data-id]').dataset.id),u=p&&photo(p);if(u)i.src=u;else if(p){if(i.closest('.ci'))cart();else draw()}},true);
 const HOME={C:'https://www.costco.com/CheckoutCartView',S:'https://www.samsclub.com/cart',B:'https://www.bjs.com/cart'};

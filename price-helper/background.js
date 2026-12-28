@@ -1,6 +1,6 @@
 import { save, attach, SHOP } from './github.js';
 import { everything, publish } from './sync.js';
-const TERMS = ['chips variety pack', 'full size candy bars', 'cookies snack packs', 'crackers snack packs', 'granola bars',
+const TERMS = ['chips variety pack', 'full size candy bars', 'cookies snack packs', 'snack cakes', 'muffins', 'pastries', 'crackers snack packs', 'granola bars',
   'nuts snack packs', 'soda cans', 'energy drinks', 'sports drinks', 'iced tea bottles'];
 const CLUB = {
   C: { url: t => 'https://www.costco.com/s?keyword=' + encodeURIComponent(t), terms: TERMS },
